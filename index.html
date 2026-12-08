@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>나무 기어 작동 원리 조립 키트 시뮬레이터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* Tablet-friendly Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+      border: 1px solid #94a3b8;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    .page-section {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+    .page-section.active {
+      display: flex;
+    }
+    .wood-shadow {
+      filter: drop-shadow(0px 2px 3px rgba(15, 23, 42, 0.16));
+    }
+    .touch-drag {
+      cursor: grab;
+      touch-action: none;
+    }
+    .touch-drag:active {
+      cursor: grabbing;
+    }
+    .bar-fill {
+      transition: width 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden bg-white text-slate-900">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="shrink-0 h-14 border-b-2 border-slate-800 bg-white px-3 sm:px-4 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 flex items-center justify-center font-extrabold text-lg shrink-0">⚙</div>
+      <div class="truncate">
+        <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">나무 기어 작동 원리 조립 키트</h1>
+        <p class="text-[11px] font-medium text-slate-500 hidden md:block leading-tight">중학교 기술·가정 인터랙티브 실험실</p>
+      </div>
+    </div>
+
+    <!-- 4 Page Tabs -->
+    <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto" aria-label="페이지 선택">
+      <button onclick="switchPage(1)" id="tab-btn-1" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 transition-colors whitespace-nowrap">
+        1. 조립 가이드
+      </button>
+      <button onclick="switchPage(2)" id="tab-btn-2" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 transition-colors whitespace-nowrap">
+        2. 키트 작동 시뮬레이터
+      </button>
+      <button onclick="switchPage(3)" id="tab-btn-3" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 transition-colors whitespace-nowrap">
+        3. 기어비·벨트 원리 탐구
+      </button>
+      <button onclick="switchPage(4)" id="tab-btn-4" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 transition-colors whitespace-nowrap">
+        4. 탐구 퀴즈 & 점검
+      </button>
+    </nav>
+
+    <!-- Prev / Next Page -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="prevPage()" id="btn-prev-page" class="px-2.5 py-1.5 rounded-lg border-2 border-slate-800 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800 disabled:opacity-35 disabled:cursor-not-allowed">
+        ◀ 이전
+      </button>
+      <button onclick="nextPage()" id="btn-next-page" class="px-2.5 py-1.5 rounded-lg border-2 border-slate-800 bg-slate-900 hover:bg-slate-700 text-xs font-bold text-white disabled:opacity-35 disabled:cursor-not-allowed">
+        다음 ▶
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 min-h-0 w-full flex overflow-hidden bg-white">
+
+    <!-- ============================================================ -->
+    <!-- PAGE 1: 조립 가이드 (1~6단계)                                  -->
+    <!-- ============================================================ -->
+    <section id="page-1" class="page-section active flex-col md:flex-row p-3 gap-3">
+      <!-- Left: Assembly Diagram SVG -->
+      <div class="flex-1 md:flex-[58] min-h-0 border-2 border-slate-800 rounded-xl bg-white flex flex-col overflow-hidden">
+        <div class="px-3 py-2 border-b border-slate-300 bg-slate-50 flex items-center justify-between shrink-0">
+          <span class="text-xs sm:text-sm font-extrabold text-slate-800" id="p1-svg-header">1단계: 큰 풀리 조립</span>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-400" id="p1-step-badge">STEP 1 / 6</span>
+        </div>
+        <div class="flex-1 min-h-0 flex items-center justify-center p-2 bg-white">
+          <svg id="p1-svg" viewBox="0 0 440 430" class="w-full h-full max-h-full" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+
+      <!-- Right: Step Controls, Description, Tips -->
+      <div class="flex-1 md:flex-[42] min-h-0 flex flex-col gap-2.5 overflow-hidden">
+        <!-- Step Buttons -->
+        <div class="border-2 border-slate-800 rounded-xl p-2.5 bg-white shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500">조립 단계 선택</span>
+            <div class="flex gap-1.5">
+              <button onclick="changeAssemblyStep(-1)" id="p1-prev-step" class="px-2.5 py-1 rounded-lg border border-slate-800 bg-white hover:bg-slate-100 text-xs font-bold disabled:opacity-35">◀ 이전</button>
+              <button onclick="changeAssemblyStep(1)" id="p1-next-step" class="px-2.5 py-1 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-700 text-xs font-bold text-white disabled:opacity-35">다음 ▶</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-6 gap-1.5" id="p1-step-buttons"></div>
+        </div>
+
+        <!-- Step Description -->
+        <div class="flex-1 min-h-0 border-2 border-slate-800 rounded-xl p-3 bg-white flex flex-col justify-between overflow-hidden">
+          <div>
+            <div class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-900 text-white text-xs font-bold mb-1.5" id="p1-step-tag">1단계</div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-1.5 leading-snug" id="p1-step-title">큰 풀리 조립</h2>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium" id="p1-step-desc"></p>
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-200 text-xs text-slate-700 font-bold" id="p1-parts-used"></div>
+        </div>
+
+        <!-- Caution Box -->
+        <div class="border-2 border-amber-500 bg-amber-50 rounded-xl p-2.5 shrink-0">
+          <div class="text-amber-900 font-extrabold text-xs sm:text-sm mb-1">💡 조립 주의사항 및 문제 해결</div>
+          <ul class="text-xs text-slate-800 space-y-1 font-medium leading-snug list-disc pl-4">
+            <li><strong>마찰 방지:</strong> 빨간 고정 캡을 너무 깊게 누르면 기어가 뻑뻑합니다. 프레임과 기어 사이에 <strong>1~2mm 여유 공간</strong>을 두세요.</li>
+            <li><strong>고무줄 정렬:</strong> 왼쪽 위·아래 풀리의 높이를 나란히 맞추고, 고무줄이 원판 사이 홈 안쪽에 정확히 걸리게 하세요.</li>
+            <li><strong>톱니 보호:</strong> 나무판에서 부품을 떼어낼 때 톱니가 부러지지 않도록 천천히 눌러 분리하세요.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE 2: 키트 작동 시뮬레이터                                    -->
+    <!-- ============================================================ -->
+    <section id="page-2" class="page-section flex-col md:flex-row p-3 gap-3">
+      <!-- Left: Interactive Kit SVG -->
+      <div class="flex-1 md:flex-[56] min-h-0 border-2 border-slate-800 rounded-xl bg-white flex flex-col overflow-hidden">
+        <div class="px-3 py-1.5 border-b border-slate-300 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <span class="text-xs font-extrabold text-slate-800">🖐️ 큰 기어(A)나 손잡이를 드래그해 직접 돌려보세요!</span>
+          <div class="flex items-center gap-2.5 text-xs font-bold">
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="toggle-arrows" checked onchange="renderSimOverlays()" class="w-3.5 h-3.5 accent-slate-900">
+              <span>화살표</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="toggle-dots" checked onchange="renderSimOverlays()" class="w-3.5 h-3.5 accent-slate-900">
+              <span>기준점</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="toggle-labels" checked onchange="renderSimOverlays()" class="w-3.5 h-3.5 accent-slate-900">
+              <span>기호(A~E)</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex-1 min-h-0 flex items-center justify-center p-1 bg-white relative">
+          <svg id="sim-svg" viewBox="0 0 440 430" class="w-full h-full max-h-full" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="one-turn-toast" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold shadow-md pointer-events-none">
+            A가 정확히 1바퀴(360°) 회전 완료!
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Controls + Belt Mode + Live Table -->
+      <div class="flex-1 md:flex-[44] min-h-0 flex flex-col gap-2 overflow-hidden">
+        <!-- Control Panel -->
+        <div class="border-2 border-slate-800 rounded-xl p-2.5 bg-white shrink-0 flex flex-col gap-2">
+          <div class="grid grid-cols-4 gap-1.5">
+            <button onclick="toggleSimPlay()" id="btn-sim-play" class="py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-700">
+              ⏸ 일시정지
+            </button>
+            <button onclick="toggleSimDir()" id="btn-sim-dir" class="py-1.5 rounded-lg border-2 border-slate-800 bg-white text-slate-900 text-xs font-extrabold hover:bg-slate-100">
+              시계 ↻
+            </button>
+            <button onclick="runExactOneTurn()" class="col-span-2 py-1.5 rounded-lg border-2 border-blue-700 bg-blue-600 text-white text-xs font-extrabold hover:bg-blue-700">
+              🎯 A 정확히 1바퀴 돌리기
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-700 whitespace-nowrap">회전 속도</span>
+            <input type="range" id="sim-speed" min="15" max="150" value="60" oninput="updateSimSpeed()" class="flex-1">
+            <span id="sim-speed-val" class="text-xs font-extrabold text-slate-900 w-9 text-right">1.0x</span>
+            <button onclick="resetSim()" class="px-2.5 py-1 rounded-lg border border-slate-400 bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">
+              초기화
+            </button>
+          </div>
+
+          <!-- Belt Mode Toggle -->
+          <div class="flex items-center gap-1.5 pt-1 border-t border-slate-200">
+            <span class="text-xs font-bold text-slate-700 mr-1 whitespace-nowrap">벨트 방식:</span>
+            <button onclick="setBeltMode('parallel')" id="btn-belt-parallel" class="flex-1 py-1.5 rounded-lg border-2 text-xs font-extrabold transition-colors">
+              평행 걸기 (11자)
+            </button>
+            <button onclick="setBeltMode('crossed')" id="btn-belt-crossed" class="flex-1 py-1.5 rounded-lg border-2 text-xs font-extrabold transition-colors">
+              엇걸기 (X자)
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Table -->
+        <div class="flex-1 min-h-0 border-2 border-slate-800 rounded-xl bg-white flex flex-col overflow-hidden">
+          <div class="px-3 py-1.5 bg-slate-900 text-white text-xs font-extrabold flex justify-between items-center shrink-0">
+            <span>실시간 동력 전달 측정 표</span>
+            <span class="text-[11px] font-medium text-slate-300">기준: A(18톱니)</span>
+          </div>
+          <div class="flex-1 min-h-0 overflow-hidden">
+            <table class="w-full h-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-300 text-slate-700">
+                  <th class="py-1.5 px-2 text-left font-bold">부품</th>
+                  <th class="py-1.5 px-1 text-center font-bold">연결 방식</th>
+                  <th class="py-1.5 px-1 text-center font-bold">방향</th>
+                  <th class="py-1.5 px-1 text-right font-bold">속도비</th>
+                  <th class="py-1.5 px-2 text-right font-bold">누적 회전</th>
+                </tr>
+              </thead>
+              <tbody id="sim-status-tbody" class="divide-y divide-slate-200 font-semibold"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE 3: 기어비·벨트 원리 탐구                                   -->
+    <!-- ============================================================ -->
+    <section id="page-3" class="page-section flex-col p-3 gap-2.5">
+      <!-- Sub-tabs -->
+      <div class="flex items-center justify-center gap-2 shrink-0">
+        <button onclick="switchP3Tab('gear')" id="p3-tab-gear" class="px-4 py-1.5 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition-colors">
+          1. 기어비와 회전력 탐구
+        </button>
+        <button onclick="switchP3Tab('belt')" id="p3-tab-belt" class="px-4 py-1.5 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition-colors">
+          2. 벨트·풀리 걸기 방식 탐구
+        </button>
+      </div>
+
+      <!-- Sub-panel 1: Gear Ratio & Torque -->
+      <div id="p3-panel-gear" class="flex-1 min-h-0 flex flex-col md:flex-row gap-3 overflow-hidden">
+        <!-- Left: Gear SVG + Fixed 2-Column Label Bar -->
+        <div class="flex-1 md:flex-[54] min-h-0 border-2 border-slate-800 rounded-xl bg-white flex flex-col overflow-hidden">
+          <div class="px-3 py-1.5 bg-slate-50 border-b border-slate-300 flex justify-between items-center shrink-0">
+            <span class="text-xs font-extrabold text-slate-800">맞물린 두 기어 실험</span>
+            <span class="text-xs font-bold text-slate-600">구동(Z1) → 종동(Z2)</span>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center p-2">
+            <svg id="p3-gear-svg" viewBox="0 0 460 270" class="w-full h-full max-h-full" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <!-- Fixed Non-Overlapping Label Bar -->
+          <div class="grid grid-cols-2 border-t-2 border-slate-300 bg-slate-50 shrink-0 divide-x divide-slate-300">
+            <div id="p3-gear-label-1" class="py-2 px-2 text-center text-xs sm:text-sm font-extrabold text-blue-700 truncate">
+              구동 기어 Z1 (18개) ↻
+            </div>
+            <div id="p3-gear-label-2" class="py-2 px-2 text-center text-xs sm:text-sm font-extrabold text-emerald-700 truncate">
+              종동 기어 Z2 (10개) ↺
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Controls + Gauges + Relationship Explanation -->
+        <div class="flex-1 md:flex-[46] min-h-0 border-2 border-slate-800 rounded-xl p-2.5 bg-white flex flex-col justify-between gap-1.5 overflow-hidden">
+          <!-- Sliders & Buttons -->
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-blue-700 w-24 shrink-0">구동 기어 Z1</span>
+              <input type="range" id="p3-z1" min="8" max="24" value="18" oninput="updateP3GearParams()" class="flex-1">
+              <span id="p3-z1-val" class="text-xs font-extrabold text-slate-900 w-10 text-right">18개</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-emerald-700 w-24 shrink-0">종동 기어 Z2</span>
+              <input type="range" id="p3-z2" min="8" max="24" value="10" oninput="updateP3GearParams()" class="flex-1">
+              <span id="p3-z2-val" class="text-xs font-extrabold text-slate-900 w-10 text-right">10개</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+              <button onclick="toggleP3GearPlay()" id="p3-gear-play-btn" class="py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold">
+                ⏸ 정지
+              </button>
+              <button onclick="toggleP3GearDir()" id="p3-gear-dir-btn" class="py-1.5 rounded-lg border-2 border-slate-800 bg-white text-slate-900 text-xs font-extrabold hover:bg-slate-100">
+                구동 ↻
+              </button>
+              <button onclick="runP3GearOneTurn()" class="col-span-2 py-1.5 rounded-lg border-2 border-blue-700 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">
+                🎯 Z1 1바퀴 돌리기
+              </button>
+            </div>
+          </div>
+
+          <!-- Formula Box -->
+          <div class="p-2 rounded-lg bg-slate-50 border border-slate-300 space-y-0.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500">기어비 계산식</span>
+              <span id="p3-gear-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800 border border-blue-300">증속 (Z1 &gt; Z2)</span>
+            </div>
+            <div id="p3-gear-formula" class="text-xs font-extrabold text-slate-900">
+              회전 속도비 = 18 ÷ 10 = 1.80배 | 회전력비 = 10 ÷ 18 = 0.56배
+            </div>
+          </div>
+
+          <!-- Bars -->
+          <div class="space-y-1.5">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-0.5">
+                <span class="text-blue-700">회전 속도 (빠르기)</span>
+                <span id="p3-speed-text" class="text-slate-900">1.80배</span>
+              </div>
+              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                <div id="p3-speed-bar" class="bar-fill h-full bg-blue-600 rounded-full" style="width: 60%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-0.5">
+                <span class="text-rose-700">회전력 (힘 / 토크)</span>
+                <span id="p3-torque-text" class="text-slate-900">0.56배</span>
+              </div>
+              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                <div id="p3-torque-bar" class="bar-fill h-full bg-rose-600 rounded-full" style="width: 19%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inverse Proportion Explanation Box -->
+          <div class="p-2 rounded-lg bg-amber-50 border-2 border-amber-500 text-xs text-slate-900 space-y-1 leading-snug">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-extrabold text-amber-900">⚡ 회전 속도와 회전력의 반비례 관계</span>
+              <span id="p3-energy-check" class="font-mono text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-white border border-amber-400">1.80 × 0.56 = 1.00</span>
+            </div>
+            <p class="text-[11px] font-semibold text-slate-700">
+              회전 속도 × 회전력 = 1.00 (항상 일정). 속도와 힘은 서로 반비례합니다.
+            </p>
+            <p id="p3-gear-summary" class="text-xs font-extrabold text-slate-900 pt-0.5 border-t border-amber-300"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-panel 2: Belt & Pulley -->
+      <div id="p3-panel-belt" class="hidden flex-1 min-h-0 flex-col md:flex-row gap-3 overflow-hidden">
+        <!-- Left: Belt SVG + Fixed 2-Column Label Bar -->
+        <div class="flex-1 md:flex-[54] min-h-0 border-2 border-slate-800 rounded-xl bg-white flex flex-col overflow-hidden">
+          <div class="px-3 py-1.5 bg-slate-50 border-b border-slate-300 flex justify-between items-center shrink-0">
+            <span class="text-xs font-extrabold text-slate-800">벨트·풀리 동력 전달 실험</span>
+            <span class="text-xs font-bold text-slate-600">구동 풀리(D1) → 종동 풀리(D2)</span>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center p-2">
+            <svg id="p3-belt-svg" viewBox="0 0 460 270" class="w-full h-full max-h-full" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <!-- Fixed Non-Overlapping Label Bar -->
+          <div class="grid grid-cols-2 border-t-2 border-slate-300 bg-slate-50 shrink-0 divide-x divide-slate-300">
+            <div id="p3-belt-label-1" class="py-2 px-2 text-center text-xs sm:text-sm font-extrabold text-blue-700 truncate">
+              구동 풀리 D1 (3.0cm) ↻
+            </div>
+            <div id="p3-belt-label-2" class="py-2 px-2 text-center text-xs sm:text-sm font-extrabold text-emerald-700 truncate">
+              종동 풀리 D2 (4.5cm) ↻
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Controls + Gauges + Explanation -->
+        <div class="flex-1 md:flex-[46] min-h-0 border-2 border-slate-800 rounded-xl p-2.5 bg-white flex flex-col justify-between gap-1.5 overflow-hidden">
+          <!-- Sliders & Buttons -->
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-blue-700 w-24 shrink-0">구동 풀리 D1</span>
+              <input type="range" id="p3-d1" min="2" max="6" step="0.5" value="3" oninput="updateP3BeltParams()" class="flex-1">
+              <span id="p3-d1-val" class="text-xs font-extrabold text-slate-900 w-12 text-right">3.0cm</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-emerald-700 w-24 shrink-0">종동 풀리 D2</span>
+              <input type="range" id="p3-d2" min="2" max="6" step="0.5" value="4.5" oninput="updateP3BeltParams()" class="flex-1">
+              <span id="p3-d2-val" class="text-xs font-extrabold text-slate-900 w-12 text-right">4.5cm</span>
+            </div>
+            <!-- Parallel / Crossed Toggle + Dir + Play -->
+            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+              <button onclick="setP3BeltMode('parallel')" id="p3-belt-btn-par" class="py-1.5 rounded-lg border-2 text-xs font-extrabold transition-colors">
+                평행 (11자)
+              </button>
+              <button onclick="setP3BeltMode('crossed')" id="p3-belt-btn-crs" class="py-1.5 rounded-lg border-2 text-xs font-extrabold transition-colors">
+                엇걸기 (X자)
+              </button>
+              <button onclick="toggleP3BeltDir()" id="p3-belt-dir-btn" class="py-1.5 rounded-lg border-2 border-slate-800 bg-white hover:bg-slate-100 text-xs font-extrabold text-slate-900">
+                구동 ↻
+              </button>
+              <button onclick="toggleP3BeltPlay()" id="p3-belt-play-btn" class="py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold">
+                ⏸ 정지
+              </button>
+            </div>
+          </div>
+
+          <!-- Formula & Direction Badge -->
+          <div class="p-2 rounded-lg bg-slate-50 border border-slate-300 space-y-0.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-500">풀리 속도비 계산식</span>
+              <span id="p3-belt-dir-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">같은 방향 (↻ → ↻)</span>
+            </div>
+            <div id="p3-belt-formula" class="text-xs font-extrabold text-slate-900">
+              회전 속도비 = 3.0 ÷ 4.5 = 0.67배 | 회전력비 = 4.5 ÷ 3.0 = 1.50배
+            </div>
+          </div>
+
+          <!-- Bars -->
+          <div class="space-y-1.5">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-0.5">
+                <span class="text-blue-700">회전 속도 (빠르기)</span>
+                <span id="p3-belt-speed-text" class="text-slate-900">0.67배</span>
+              </div>
+              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                <div id="p3-belt-speed-bar" class="bar-fill h-full bg-blue-600 rounded-full" style="width: 22%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-0.5">
+                <span class="text-rose-700">회전력 (힘 / 토크)</span>
+                <span id="p3-belt-torque-text" class="text-slate-900">1.50배</span>
+              </div>
+              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                <div id="p3-belt-torque-bar" class="bar-fill h-full bg-rose-600 rounded-full" style="width: 50%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparison Box -->
+          <div class="p-2 rounded-lg bg-amber-50 border-2 border-amber-500 text-xs text-slate-900 space-y-1 leading-snug">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-amber-900">⚡ 벨트 걸기 방식 비교 & 반비례 원리</span>
+              <span id="p3-belt-energy-check" class="font-mono text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-white border border-amber-400">0.67 × 1.50 = 1.00</span>
+            </div>
+            <p class="text-[11px] font-semibold text-slate-800">
+              • <strong>평행 걸기(11자):</strong> 두 풀리가 <strong>같은 방향</strong>으로 회전하며 벨트끼리 닿지 않아 마찰·마모가 적습니다.
+            </p>
+            <p class="text-[11px] font-semibold text-slate-800">
+              • <strong>엇걸기(X자):</strong> 두 풀리가 <strong>반대 방향</strong>으로 회전하고 접촉 면적이 넓지만, 교차점에서 마찰이 발생합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE 4: 탐구 퀴즈 & 활동 점검                                   -->
+    <!-- ============================================================ -->
+    <section id="page-4" class="page-section flex-col md:flex-row p-3 gap-3">
+      <!-- Left Card: Activity 1 (Direction Matching) -->
+      <div class="flex-1 min-h-0 border-2 border-slate-800 rounded-xl p-3 bg-white flex flex-col justify-between overflow-hidden">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2 shrink-0 gap-2">
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">[활동 1] 동력 전달 방향 맞히기</h2>
+            <div class="mt-0.5 flex flex-wrap items-center gap-1.5" id="q1-condition-badges"></div>
+          </div>
+          <button onclick="generateNewDirectionProblem()" class="px-2.5 py-1.5 rounded-lg border-2 border-slate-800 bg-slate-100 hover:bg-slate-200 text-xs font-extrabold shrink-0">
+            🔄 새 문제
+          </button>
+        </div>
+
+        <!-- Mini Schematic (Exact Meshed Gears!) + Selection Buttons -->
+        <div class="flex-1 min-h-0 flex items-center gap-2.5 py-1 overflow-hidden">
+          <div class="w-44 sm:w-52 h-full flex items-center justify-center shrink-0">
+            <svg id="q1-mini-svg" viewBox="82 98 292 278" class="w-full h-full max-h-full" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="flex-1 space-y-2" id="q1-inputs"></div>
+        </div>
+
+        <!-- Check Button & Feedback -->
+        <div class="pt-2 border-t border-slate-200 shrink-0 flex flex-col gap-1.5">
+          <button onclick="checkDirectionAnswers()" class="w-full py-2 rounded-lg border-2 border-slate-900 bg-slate-900 hover:bg-slate-700 text-white text-xs sm:text-sm font-extrabold">
+            정답 확인하기
+          </button>
+          <div id="q1-feedback" class="hidden p-2 rounded-lg text-xs font-bold leading-snug"></div>
+        </div>
+      </div>
+
+      <!-- Right Card: Activity 2 (4 Core Concept Quiz Questions) -->
+      <div class="flex-1 min-h-0 border-2 border-slate-800 rounded-xl p-3 bg-white flex flex-col justify-between overflow-hidden">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2 shrink-0">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">[활동 2] 핵심 원리 퀴즈 (4문항)</h2>
+          <div class="flex items-center gap-1.5">
+            <span id="q2-progress" class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-xs font-extrabold">1 / 4</span>
+            <span id="q2-score-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-400 text-xs font-extrabold">점수: 0/4</span>
+          </div>
+        </div>
+
+        <!-- Question Body -->
+        <div class="flex-1 min-h-0 flex flex-col justify-center py-2 overflow-hidden">
+          <div id="q2-question-text" class="text-sm sm:text-base font-extrabold text-slate-900 mb-2.5 leading-snug"></div>
+          <div id="q2-options" class="grid grid-cols-1 gap-1.5"></div>
+          <div id="q2-explanation" class="hidden mt-2.5 p-2.5 rounded-lg text-xs font-bold leading-snug"></div>
+        </div>
+
+        <!-- Footer Nav -->
+        <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+          <button onclick="prevQuizQuestion()" id="q2-prev-btn" class="px-3 py-1.5 rounded-lg border-2 border-slate-800 bg-white text-xs font-extrabold disabled:opacity-35">
+            ◀ 이전 문항
+          </button>
+          <button onclick="resetQuiz()" class="px-3 py-1.5 rounded-lg border border-slate-400 bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+            다시 풀기
+          </button>
+          <button onclick="nextQuizQuestion()" id="q2-next-btn" class="px-3 py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold disabled:opacity-35">
+            다음 문항 ▶
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. GLOBAL NAVIGATION
+       ========================================================================= */
+    let currentPage = 1;
+    const totalPages = 4;
+
+    function switchPage(pageNum) {
+      currentPage = pageNum;
+      for (let i = 1; i <= totalPages; i++) {
+        const sec = document.getElementById(`page-${i}`);
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (i === pageNum) {
+          sec.classList.add('active');
+          btn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold border-2 border-slate-900 bg-slate-900 text-white whitespace-nowrap';
+        } else {
+          sec.classList.remove('active');
+          btn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-slate-300 bg-white text-slate-700 hover:border-slate-800 whitespace-nowrap';
+        }
+      }
+      document.getElementById('btn-prev-page').disabled = (pageNum === 1);
+      document.getElementById('btn-next-page').disabled = (pageNum === totalPages);
+    }
+
+    function prevPage() { if (currentPage > 1) switchPage(currentPage - 1); }
+    function nextPage() { if (currentPage < totalPages) switchPage(currentPage + 1); }
+
+    /* =========================================================================
+       2. EXACT GEAR & BELT GEOMETRY ENGINE
+       ========================================================================= */
+    const DEG = Math.PI / 180;
+    const RAD = 180 / Math.PI;
+
+    // Kit exact parameters (module m = 6.2)
+    const M = 6.2;
+    const KIT = {
+      A: { x: 280, y: 235, z: 18, r: (M * 18) / 2 }, // r = 55.8
+      B: { z: 10, r: (M * 10) / 2 },                // r = 31.0
+      C: { z: 10, r: (M * 10) / 2 },                // r = 31.0
+      D: { z: 10, r: (M * 10) / 2, pulleyR: 24 },   // r = 31.0, pulley = 24
+      E: { x: 142, y: 182, pulleyR: 36 }            // pulley = 36 (1.5 * r_D)
+    };
+
+    // Exact center positions so meshed gears touch at pitch circles (r1 + r2)
+    const distAB = KIT.A.r + KIT.B.r; // 86.8
+    KIT.B.x = KIT.A.x + distAB * Math.cos(-112 * DEG);
+    KIT.B.y = KIT.A.y + distAB * Math.sin(-112 * DEG);
+
+    const distAC = KIT.A.r + KIT.C.r; // 86.8
+    KIT.C.x = KIT.A.x + distAC * Math.cos(105 * DEG);
+    KIT.C.y = KIT.A.y + distAC * Math.sin(105 * DEG);
+
+    const distCD = KIT.C.r + KIT.D.r; // 62.0
+    KIT.D.x = KIT.C.x + distCD * Math.cos(185 * DEG);
+    KIT.D.y = KIT.C.y + distCD * Math.sin(185 * DEG);
+
+    /**
+     * Exact meshing phase formula:
+     * theta2 = phi + PI + (PI / Z2) - (theta1 - phi) * (Z1 / Z2)
+     */
+    function calcMeshedAngleRad(x1, y1, z1, theta1, x2, y2, z2) {
+      const phi = Math.atan2(y2 - y1, x2 - x1);
+      return phi + Math.PI + (Math.PI / z2) - (theta1 - phi) * (z1 / z2);
+    }
+
+    /**
+     * Generates SVG path for a gear centered at (0,0) with Tooth 0 along angle = 0 (+X).
+     */
+    function createGearPath(z, m) {
+      const rPitch = (m * z) / 2;
+      const rOuter = rPitch + m * 0.85;
+      const rRoot = Math.max(8, rPitch - m * 1.05);
+      const step = (2 * Math.PI) / z;
+      let d = '';
+      for (let i = 0; i < z; i++) {
+        const a = i * step;
+        const pts = [
+          [rRoot * Math.cos(a - step * 0.44), rRoot * Math.sin(a - step * 0.44)],
+          [rPitch * Math.cos(a - step * 0.25), rPitch * Math.sin(a - step * 0.25)],
+          [rOuter * Math.cos(a - step * 0.13), rOuter * Math.sin(a - step * 0.13)],
+          [rOuter * Math.cos(a + step * 0.13), rOuter * Math.sin(a + step * 0.13)],
+          [rPitch * Math.cos(a + step * 0.25), rPitch * Math.sin(a + step * 0.25)],
+          [rRoot * Math.cos(a + step * 0.44), rRoot * Math.sin(a + step * 0.44)]
+        ];
+        d += (i === 0 ? `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)} ` : `L ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)} `);
+        for (let k = 1; k < pts.length; k++) {
+          d += `L ${pts[k][0].toFixed(2)} ${pts[k][1].toFixed(2)} `;
+        }
+      }
+      return d + 'Z';
+    }
+
+    /**
+     * Computes physically directed belt segments for SVG coordinate system (x right, y down -> CW is +angle).
+     * Both returned segments (seg1, seg2) are strictly ordered (start -> end) in the direction
+     * the belt travels when Driving Pulley 1 (x1, y1, r1) rotates CLOCKWISE (omega1 > 0).
+     * Therefore, stroke-dashoffset = -beltTravel works identically for CW/CCW and Parallel/Crossed!
+     */
+    function getDirectedBeltSegments(x1, y1, r1, x2, y2, r2, crossed) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const d = Math.hypot(dx, dy);
+      const beta = Math.atan2(dy, dx);
+
+      if (!crossed) {
+        const ratio = Math.max(-0.99, Math.min(0.99, (r1 - r2) / d));
+        const gamma = Math.acos(ratio);
+        // Outgoing from P1 when P1 rotates CW: angle (beta - gamma)
+        const s1Start = { x: x1 + r1 * Math.cos(beta - gamma), y: y1 + r1 * Math.sin(beta - gamma) };
+        const s1End   = { x: x2 + r2 * Math.cos(beta - gamma), y: y2 + r2 * Math.sin(beta - gamma) };
+        // Returning to P1 when P1 rotates CW: angle (beta + gamma)
+        const s2Start = { x: x2 + r2 * Math.cos(beta + gamma), y: y2 + r2 * Math.sin(beta + gamma) };
+        const s2End   = { x: x1 + r1 * Math.cos(beta + gamma), y: y1 + r1 * Math.sin(beta + gamma) };
+        return { seg1: [s1Start, s1End], seg2: [s2Start, s2End], crossPt: null };
+      } else {
+        const ratio = Math.max(-0.99, Math.min(0.99, (r1 + r2) / d));
+        const gamma = Math.acos(ratio);
+        // Outgoing from P1 when P1 rotates CW: P1(beta - gamma) -> P2(beta - gamma + PI)
+        const s1Start = { x: x1 + r1 * Math.cos(beta - gamma), y: y1 + r1 * Math.sin(beta - gamma) };
+        const s1End   = { x: x2 - r2 * Math.cos(beta - gamma), y: y2 - r2 * Math.sin(beta - gamma) };
+        // Returning to P1 when P1 rotates CW: P2(beta + gamma + PI) -> P1(beta + gamma)
+        const s2Start = { x: x2 - r2 * Math.cos(beta + gamma), y: y2 - r2 * Math.sin(beta + gamma) };
+        const s2End   = { x: x1 + r1 * Math.cos(beta + gamma), y: y1 + r1 * Math.sin(beta + gamma) };
+        const crossPt = {
+          x: x1 + (dx * r1) / (r1 + r2),
+          y: y1 + (dy * r1) / (r1 + r2)
+        };
+        return { seg1: [s1Start, s1End], seg2: [s2Start, s2End], crossPt };
+      }
+    }
+
+    function getWoodenFrameSVG() {
+      const outerPath = `
+        M 140 398 L 285 398 L 295 368
+        C 320 368, 342 358, 348 340
+        C 352 328, 346 318, 355 308
+        C 363 300, 360 288, 354 282
+        C 364 274, 378 262, 376 248
+        C 374 235, 358 220, 354 202
+        C 350 175, 346 140, 326 108
+        C 298 62, 248 34, 192 38
+        C 122 44, 72 102, 72 178
+        C 72 240, 102 292, 130 336
+        C 138 350, 140 374, 140 398 Z
+      `;
+      return `
+        <g class="wood-shadow">
+          <path d="${outerPath}" fill="none" stroke="#f3e2c7" stroke-width="18" stroke-linejoin="round"/>
+          <path d="${outerPath}" fill="none" stroke="#6b4423" stroke-width="2.2" stroke-linejoin="round"/>
+          <g stroke="#f3e2c7" stroke-width="14" stroke-linecap="round">
+            <line x1="80" y1="182" x2="${KIT.E.x}" y2="${KIT.E.y}"/>
+            <line x1="${KIT.E.x}" y1="${KIT.E.y}" x2="${KIT.B.x}" y2="${KIT.B.y}"/>
+            <line x1="${KIT.B.x}" y1="${KIT.B.y}" x2="262" y2="55"/>
+            <line x1="${KIT.E.x}" y1="${KIT.E.y}" x2="${KIT.D.x}" y2="${KIT.D.y}"/>
+            <line x1="${KIT.D.x}" y1="${KIT.D.y}" x2="196" y2="395"/>
+            <line x1="${KIT.D.x}" y1="${KIT.D.y}" x2="${KIT.C.x}" y2="${KIT.C.y}"/>
+            <line x1="${KIT.C.x}" y1="${KIT.C.y}" x2="285" y2="395"/>
+            <line x1="${KIT.B.x}" y1="${KIT.B.y}" x2="${KIT.A.x}" y2="${KIT.A.y}"/>
+            <line x1="${KIT.A.x}" y1="${KIT.A.y}" x2="${KIT.C.x}" y2="${KIT.C.y}"/>
+            <line x1="${KIT.A.x}" y1="${KIT.A.y}" x2="352" y2="235"/>
+          </g>
+          <g stroke="#6b4423" stroke-width="1.4" stroke-linecap="round" opacity="0.65">
+            <line x1="${KIT.E.x}" y1="${KIT.E.y}" x2="${KIT.B.x}" y2="${KIT.B.y}"/>
+            <line x1="${KIT.E.x}" y1="${KIT.E.y}" x2="${KIT.D.x}" y2="${KIT.D.y}"/>
+            <line x1="${KIT.D.x}" y1="${KIT.D.y}" x2="${KIT.C.x}" y2="${KIT.C.y}"/>
+            <line x1="${KIT.B.x}" y1="${KIT.B.y}" x2="${KIT.A.x}" y2="${KIT.A.y}"/>
+            <line x1="${KIT.A.x}" y1="${KIT.A.y}" x2="${KIT.C.x}" y2="${KIT.C.y}"/>
+          </g>
+          ${[KIT.A, KIT.B, KIT.C, KIT.D, KIT.E].map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="11" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+            <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#475569"/>
+          `).join('')}
+        </g>
+      `;
+    }
+
+    function getPulleySVG(radius, pinScale = 1) {
+      return `
+        <circle cx="0" cy="0" r="${radius}" fill="#f3e2c7" stroke="#6b4423" stroke-width="2"/>
+        <circle cx="0" cy="0" r="${radius - 4}" fill="none" stroke="#92400e" stroke-width="1" stroke-dasharray="3 2" opacity="0.6"/>
+        ${[0, 120, 240].map(deg => `
+          <rect x="${-2.5 * pinScale}" y="${-radius * 0.62}" width="${5 * pinScale}" height="${radius * 0.34}" rx="1.2"
+                fill="#78350f" stroke="#451a03" stroke-width="0.8" transform="rotate(${deg})"/>
+        `).join('')}
+      `;
+    }
+
+    function getRedCapSVG() {
+      return `
+        <circle cx="0" cy="0" r="6" fill="#ef4444" stroke="#991b1b" stroke-width="1.3"/>
+        <circle cx="0" cy="0" r="2.2" fill="#cbd5e1" stroke="#475569" stroke-width="0.8"/>
+      `;
+    }
+
+    /* =========================================================================
+       3. PAGE 1: ASSEMBLY GUIDE (1~6 STEPS)
+       ========================================================================= */
+    let assemblyStep = 1;
+    let p1PreviewAngleDeg = 0;
+
+    const ASSEMBLY_STEPS = [
+      {
+        step: 1,
+        title: '큰 풀리 조립',
+        desc: '큰 원판 2장 사이에 지름이 조금 작은 원판을 끼워 고무줄이 걸릴 홈을 만듭니다. 3개의 직사각형 구멍에 나무 핀을 꽂아 단단히 고정해 왼쪽 위 큰 풀리(E)를 완성합니다.',
+        parts: '필요 부품: 큰 원판 2개, 중간 원판 1개, 나무 핀 3개'
+      },
+      {
+        step: 2,
+        title: '작은 기어 + 작은 풀리 동축 결합',
+        desc: '작은 기어(톱니 10개) 위에 작은 풀리 원판 세트를 나란히 겹친 뒤, 3개의 나무 핀으로 고정합니다. 동축 결합을 하면 기어와 풀리가 한 몸처럼 같은 방향·속도로 회전합니다.',
+        parts: '필요 부품: 작은 기어 1개, 작은 풀리 원판 세트, 나무 핀 3개'
+      },
+      {
+        step: 3,
+        title: '사람 옆모습 프레임 확인',
+        desc: '오른쪽을 바라보는 사람 옆모습 모양의 나무 프레임을 바닥에 놓고, 5개의 축 구멍(A~E) 위치를 확인합니다. 각 축은 기어와 풀리가 정확히 맞물리도록 배치되어 있습니다.',
+        parts: '필요 부품: 사람 옆모습 나무 프레임 1개'
+      },
+      {
+        step: 4,
+        title: '왼쪽 위·아래 풀리 장착',
+        desc: '프레임의 왼쪽 위 구멍(E)에 1단계에서 만든 큰 풀리를, 왼쪽 아래 구멍(D)에 2단계에서 만든 기어+작은 풀리 복합체를 올리고 금속 축과 빨간 고정 캡으로 고정합니다.',
+        parts: '필요 부품: 큰 풀리(E), 기어+작은 풀리(D), 금속 축 2개, 빨간 캡 2개'
+      },
+      {
+        step: 5,
+        title: '나머지 기어 장착 및 고무줄 연결',
+        desc: '위쪽 작은 기어(B), 오른쪽 가운데 큰 기어(A), 오른쪽 아래 작은 기어(C)를 차례로 축에 끼워 빨간 캡으로 고정합니다. 톱니가 부드럽게 맞물리는지 확인한 뒤 노란 고무줄을 풀리 홈에 겁니다.',
+        parts: '필요 부품: 큰 기어 1개, 작은 기어 2개, 축·캡 각 3개, 노란 고무줄 1개'
+      },
+      {
+        step: 6,
+        title: '손잡이 조립 및 완성 작동 미리보기',
+        desc: '큰 기어(A)의 십자(+) 구멍에 크랭크 손잡이 부품을 끼워 완성합니다. 손잡이를 천천히 돌려 모든 기어와 풀리가 부드럽게 연동되는지 확인해 보세요!',
+        parts: '필요 부품: 크랭크 손잡이 부품 1세트'
+      }
+    ];
+
+    function initAssemblyUI() {
+      const container = document.getElementById('p1-step-buttons');
+      container.innerHTML = '';
+      for (let i = 1; i <= 6; i++) {
+        const btn = document.createElement('button');
+        btn.id = `p1-sbtn-${i}`;
+        btn.textContent = `${i}단계`;
+        btn.onclick = () => setAssemblyStep(i);
+        container.appendChild(btn);
+      }
+      setAssemblyStep(1);
+    }
+
+    function changeAssemblyStep(delta) {
+      const next = assemblyStep + delta;
+      if (next >= 1 && next <= 6) setAssemblyStep(next);
+    }
+
+    function setAssemblyStep(step) {
+      assemblyStep = step;
+      const info = ASSEMBLY_STEPS[step - 1];
+      document.getElementById('p1-svg-header').textContent = `${step}단계: ${info.title}`;
+      document.getElementById('p1-step-badge').textContent = `STEP ${step} / 6`;
+      document.getElementById('p1-step-tag').textContent = `${step}단계`;
+      document.getElementById('p1-step-title').textContent = info.title;
+      document.getElementById('p1-step-desc').textContent = info.desc;
+      document.getElementById('p1-parts-used').textContent = info.parts;
+      document.getElementById('p1-prev-step').disabled = (step === 1);
+      document.getElementById('p1-next-step').disabled = (step === 6);
+
+      for (let i = 1; i <= 6; i++) {
+        const b = document.getElementById(`p1-sbtn-${i}`);
+        b.className = (i === step)
+          ? 'py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold'
+          : 'py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:border-slate-800 text-xs font-bold';
+      }
+      renderAssemblySVG();
+    }
+
+    function renderAssemblySVG() {
+      const svg = document.getElementById('p1-svg');
+      const gearAPath = createGearPath(KIT.A.z, M);
+      const gearSmallPath = createGearPath(KIT.B.z, M);
+
+      if (assemblyStep === 1) {
+        svg.innerHTML = `
+          <g transform="translate(220, 215)">
+            <text x="0" y="-140" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">큰 풀리(E) 조립 완성 모양</text>
+            <circle cx="0" cy="0" r="92" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" opacity="0.5"/>
+            <g class="wood-shadow" transform="scale(2.1)">
+              ${getPulleySVG(36, 1.0)}
+              <circle cx="0" cy="0" r="5" fill="#ffffff" stroke="#6b4423" stroke-width="1.5"/>
+            </g>
+            <line x1="65" y1="-55" x2="115" y2="-88" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="120" y="-84" font-size="12.5" font-weight="700" fill="#0f172a">나무 핀 3개 고정</text>
+            <line x1="-75" y1="20" x2="-115" y2="55" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="-195" y="72" font-size="12.5" font-weight="700" fill="#0f172a">원판 사이 고무줄 홈</text>
+          </g>
+        `;
+      } else if (assemblyStep === 2) {
+        svg.innerHTML = `
+          <g transform="translate(220, 215)">
+            <text x="0" y="-145" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">작은 기어 + 작은 풀리 동축 결합(D)</text>
+            <g class="wood-shadow" transform="scale(2.2)">
+              <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.5"/>
+              ${getPulleySVG(24, 0.9)}
+              <circle cx="0" cy="0" r="4.5" fill="#ffffff" stroke="#6b4423" stroke-width="1.5"/>
+            </g>
+            <line x1="62" y1="-45" x2="110" y2="-82" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="115" y="-78" font-size="12.5" font-weight="700" fill="#0f172a">작은 풀리 (앞면)</text>
+            <line x1="-76" y1="35" x2="-118" y2="72" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="-200" y="90" font-size="12.5" font-weight="700" fill="#0f172a">작은 기어 10톱니 (뒷면)</text>
+          </g>
+        `;
+      } else if (assemblyStep === 3) {
+        const holes = [
+          { x: KIT.A.x, y: KIT.A.y, lbl: 'A (큰 기어)' },
+          { x: KIT.B.x, y: KIT.B.y, lbl: 'B (위 기어)' },
+          { x: KIT.C.x, y: KIT.C.y, lbl: 'C (아래 기어)' },
+          { x: KIT.D.x, y: KIT.D.y, lbl: 'D (기어+풀리)' },
+          { x: KIT.E.x, y: KIT.E.y, lbl: 'E (큰 풀리)' }
+        ];
+        svg.innerHTML = `
+          ${getWoodenFrameSVG()}
+          ${holes.map(h => `
+            <circle cx="${h.x}" cy="${h.y}" r="14" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 2"/>
+            <rect x="${h.x - 34}" y="${h.y - 32}" width="68" height="18" rx="4" fill="#0f172a"/>
+            <text x="${h.x}" y="${h.y - 19}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">${h.lbl}</text>
+          `).join('')}
+        `;
+      } else if (assemblyStep === 4) {
+        svg.innerHTML = `
+          ${getWoodenFrameSVG()}
+          <g class="wood-shadow" transform="translate(${KIT.D.x}, ${KIT.D.y})">
+            <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+            ${getPulleySVG(KIT.D.pulleyR, 0.85)}
+            ${getRedCapSVG()}
+          </g>
+          <g class="wood-shadow" transform="translate(${KIT.E.x}, ${KIT.E.y})">
+            ${getPulleySVG(KIT.E.pulleyR, 1)}
+            ${getRedCapSVG()}
+          </g>
+        `;
+      } else {
+        const belt = getDirectedBeltSegments(KIT.D.x, KIT.D.y, KIT.D.pulleyR, KIT.E.x, KIT.E.y, KIT.E.pulleyR, false);
+        const thA = (assemblyStep === 6) ? p1PreviewAngleDeg * DEG : 0;
+        const thB = calcMeshedAngleRad(KIT.A.x, KIT.A.y, KIT.A.z, thA, KIT.B.x, KIT.B.y, KIT.B.z);
+        const thC = calcMeshedAngleRad(KIT.A.x, KIT.A.y, KIT.A.z, thA, KIT.C.x, KIT.C.y, KIT.C.z);
+        const thD = calcMeshedAngleRad(KIT.C.x, KIT.C.y, KIT.C.z, thC, KIT.D.x, KIT.D.y, KIT.D.z);
+        const thE = thD * (KIT.D.pulleyR / KIT.E.pulleyR);
+
+        svg.innerHTML = `
+          ${getWoodenFrameSVG()}
+          <line x1="${belt.seg1[0].x}" y1="${belt.seg1[0].y}" x2="${belt.seg1[1].x}" y2="${belt.seg1[1].y}" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
+          <line x1="${belt.seg2[0].x}" y1="${belt.seg2[0].y}" x2="${belt.seg2[1].x}" y2="${belt.seg2[1].y}" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
+          <g id="p1-gB" class="wood-shadow" transform="translate(${KIT.B.x}, ${KIT.B.y}) rotate(${thB * RAD})">
+            <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+          </g>
+          <g id="p1-gC" class="wood-shadow" transform="translate(${KIT.C.x}, ${KIT.C.y}) rotate(${thC * RAD})">
+            <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+          </g>
+          <g id="p1-gD" class="wood-shadow" transform="translate(${KIT.D.x}, ${KIT.D.y}) rotate(${thD * RAD})">
+            <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+            ${getPulleySVG(KIT.D.pulleyR, 0.85)}
+          </g>
+          <g id="p1-gE" class="wood-shadow" transform="translate(${KIT.E.x}, ${KIT.E.y}) rotate(${thE * RAD})">
+            ${getPulleySVG(KIT.E.pulleyR, 1)}
+          </g>
+          <g id="p1-gA" class="wood-shadow" transform="translate(${KIT.A.x}, ${KIT.A.y}) rotate(${thA * RAD})">
+            <path d="${gearAPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+            ${assemblyStep === 5 ? `
+              <path d="M 28 -3 L 34 -3 L 34 -9 L 40 -9 L 40 -3 L 46 -3 L 46 3 L 40 3 L 40 9 L 34 9 L 34 3 L 28 3 Z" fill="#78350f"/>
+            ` : `
+              <circle cx="37" cy="0" r="13" fill="#fef3c7" stroke="#6b4423" stroke-width="2.2"/>
+              <circle cx="37" cy="0" r="5" fill="#78350f"/>
+            `}
+          </g>
+          ${[KIT.A, KIT.B, KIT.C, KIT.D, KIT.E].map(p => `<g transform="translate(${p.x}, ${p.y})">${getRedCapSVG()}</g>`).join('')}
+        `;
+      }
+    }
+
+    function updateStep6Animation() {
+      const thA = p1PreviewAngleDeg * DEG;
+      const thB = calcMeshedAngleRad(KIT.A.x, KIT.A.y, KIT.A.z, thA, KIT.B.x, KIT.B.y, KIT.B.z);
+      const thC = calcMeshedAngleRad(KIT.A.x, KIT.A.y, KIT.A.z, thA, KIT.C.x, KIT.C.y, KIT.C.z);
+      const thD = calcMeshedAngleRad(KIT.C.x, KIT.C.y, KIT.C.z, thC, KIT.D.x, KIT.D.y, KIT.D.z);
+      const thE = thD * (KIT.D.pulleyR / KIT.E.pulleyR);
+
+      const gA = document.getElementById('p1-gA');
+      const gB = document.getElementById('p1-gB');
+      const gC = document.getElementById('p1-gC');
+      const gD = document.getElementById('p1-gD');
+      const gE = document.getElementById('p1-gE');
+      if (gA) gA.setAttribute('transform', `translate(${KIT.A.x}, ${KIT.A.y}) rotate(${thA * RAD})`);
+      if (gB) gB.setAttribute('transform', `translate(${KIT.B.x}, ${KIT.B.y}) rotate(${thB * RAD})`);
+      if (gC) gC.setAttribute('transform', `translate(${KIT.C.x}, ${KIT.C.y}) rotate(${thC * RAD})`);
+      if (gD) gD.setAttribute('transform', `translate(${KIT.D.x}, ${KIT.D.y}) rotate(${thD * RAD})`);
+      if (gE) gE.setAttribute('transform', `translate(${KIT.E.x}, ${KIT.E.y}) rotate(${thE * RAD})`);
+    }
+
+    /* =========================================================================
+       4. PAGE 2: KIT WORKING SIMULATOR
+       ========================================================================= */
+    const simState = {
+      playing: true,
+      dir: 1, // 1 = CW, -1 = CCW
+      speedDegPerSec: 60,
+      angleADeg: 0,
+      beltMode: 'parallel', // 'parallel' | 'crossed'
+      oneTurnActive: false,
+      oneTurnTarget: 0,
+      dragging: false,
+      lastPointerAngle: 0
+    };
+
+    function initSimSVG() {
+      const svg = document.getElementById('sim-svg');
+      const gearAPath = createGearPath(KIT.A.z, M);
+      const gearSmallPath = createGearPath(KIT.B.z, M);
+
+      svg.innerHTML = `
+        ${getWoodenFrameSVG()}
+        <g id="sim-belt-layer"></g>
+
+        <g id="sim-gear-B" class="wood-shadow" transform="translate(${KIT.B.x}, ${KIT.B.y})">
+          <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+          <circle class="sim-dot" cx="${KIT.B.r - 4}" cy="0" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+        </g>
+
+        <g id="sim-gear-C" class="wood-shadow" transform="translate(${KIT.C.x}, ${KIT.C.y})">
+          <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+          <circle class="sim-dot" cx="${KIT.C.r - 4}" cy="0" r="4.5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+        </g>
+
+        <g id="sim-gear-D" class="wood-shadow" transform="translate(${KIT.D.x}, ${KIT.D.y})">
+          <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+          ${getPulleySVG(KIT.D.pulleyR, 0.85)}
+          <circle class="sim-dot" cx="${KIT.D.r - 4}" cy="0" r="4.5" fill="#9333ea" stroke="#ffffff" stroke-width="1.5"/>
+        </g>
+
+        <g id="sim-gear-E" class="wood-shadow" transform="translate(${KIT.E.x}, ${KIT.E.y})">
+          ${getPulleySVG(KIT.E.pulleyR, 1)}
+          <circle class="sim-dot" cx="${KIT.E.pulleyR - 6}" cy="0" r="4.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+        </g>
+
+        <!-- Driving Gear A (Draggable Body & Handle) -->
+        <g id="sim-gear-A" class="wood-shadow touch-drag" transform="translate(${KIT.A.x}, ${KIT.A.y})">
+          <path d="${gearAPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="1.8"/>
+          <circle class="sim-dot" cx="${KIT.A.r - 5}" cy="0" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+          <g id="sim-handle">
+            <circle cx="37" cy="0" r="18" fill="transparent"/>
+            <circle cx="37" cy="0" r="13.5" fill="#fef3c7" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="37" cy="0" r="5" fill="#78350f"/>
+          </g>
+        </g>
+
+        ${[KIT.A, KIT.B, KIT.C, KIT.D, KIT.E].map(p => `<g transform="translate(${p.x}, ${p.y})" pointer-events="none">${getRedCapSVG()}</g>`).join('')}
+
+        <g id="sim-overlay-arrows" pointer-events="none"></g>
+        <g id="sim-overlay-labels" pointer-events="none"></g>
+      `;
+
+      setupSimDrag();
+      setBeltMode('parallel');
+      renderSimOverlays();
+      updateSimVisuals();
+    }
+
+    function setupSimDrag() {
+      const svg = document.getElementById('sim-svg');
+      const gearA = document.getElementById('sim-gear-A');
+
+      function getPointerAngle(e) {
+        const pt = svg.createSVGPoint();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        pt.x = clientX;
+        pt.y = clientY;
+        const svgPt = pt.matrixTransform(svg.getScreenCTM().inverse());
+        return Math.atan2(svgPt.y - KIT.A.y, svgPt.x - KIT.A.x) * RAD;
+      }
+
+      function onStart(e) {
+        e.preventDefault();
+        simState.dragging = true;
+        simState.playing = false;
+        simState.oneTurnActive = false;
+        document.getElementById('one-turn-toast').classList.add('hidden');
+        updateSimPlayBtn();
+        simState.lastPointerAngle = getPointerAngle(e);
+      }
+
+      function onMove(e) {
+        if (!simState.dragging) return;
+        e.preventDefault();
+        const curr = getPointerAngle(e);
+        let delta = curr - simState.lastPointerAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        if (Math.abs(delta) > 0.15) {
+          simState.dir = delta > 0 ? 1 : -1;
+          updateSimDirBtn();
+          renderSimOverlays();
+        }
+        simState.angleADeg += delta;
+        simState.lastPointerAngle = curr;
+        updateSimVisuals();
+      }
+
+      function onEnd() {
+        simState.dragging = false;
+      }
+
+      gearA.addEventListener('mousedown', onStart);
+      gearA.addEventListener('touchstart', onStart, { passive: false });
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('mouseup', onEnd);
+      window.addEventListener('touchend', onEnd);
+    }
+
+    function setBeltMode(mode) {
+      simState.beltMode = mode;
+      const btnPar = document.getElementById('btn-belt-parallel');
+      const btnCrs = document.getElementById('btn-belt-crossed');
+      if (mode === 'parallel') {
+        btnPar.className = 'flex-1 py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold';
+        btnCrs.className = 'flex-1 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 hover:border-slate-800 text-xs font-bold';
+      } else {
+        btnCrs.className = 'flex-1 py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold';
+        btnPar.className = 'flex-1 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 hover:border-slate-800 text-xs font-bold';
+      }
+      renderSimBelt();
+      renderSimOverlays();
+      updateSimVisuals();
+    }
+
+    function renderSimBelt() {
+      const layer = document.getElementById('sim-belt-layer');
+      if (!layer) return;
+      const crossed = (simState.beltMode === 'crossed');
+      // Driving pulley is D, Driven pulley is E
+      const b = getDirectedBeltSegments(KIT.D.x, KIT.D.y, KIT.D.pulleyR, KIT.E.x, KIT.E.y, KIT.E.pulleyR, crossed);
+
+      let html = `
+        <line x1="${b.seg1[0].x}" y1="${b.seg1[0].y}" x2="${b.seg1[1].x}" y2="${b.seg1[1].y}" stroke="#eab308" stroke-width="5.5" stroke-linecap="round"/>
+        <line id="sim-belt-dash-1" x1="${b.seg1[0].x}" y1="${b.seg1[0].y}" x2="${b.seg1[1].x}" y2="${b.seg1[1].y}" stroke="#854d0e" stroke-width="2.2" stroke-dasharray="6 8" stroke-linecap="round"/>
+        <line x1="${b.seg2[0].x}" y1="${b.seg2[0].y}" x2="${b.seg2[1].x}" y2="${b.seg2[1].y}" stroke="#eab308" stroke-width="5.5" stroke-linecap="round"/>
+        <line id="sim-belt-dash-2" x1="${b.seg2[0].x}" y1="${b.seg2[0].y}" x2="${b.seg2[1].x}" y2="${b.seg2[1].y}" stroke="#854d0e" stroke-width="2.2" stroke-dasharray="6 8" stroke-linecap="round"/>
+      `;
+      if (crossed && b.crossPt) {
+        html += `<circle cx="${b.crossPt.x}" cy="${b.crossPt.y}" r="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>`;
+      }
+      layer.innerHTML = html;
+    }
+
+    function updateSimVisuals() {
+      const thA = simState.angleADeg * DEG;
+      const thB = calcMeshedAngleRad(KIT.A.x, KIT.A.y, KIT.A.z, thA, KIT.B.x, KIT.B.y, KIT.B.z);
+      const thC = calcMeshedAngleRad(KIT.A.x, KIT.A.y, KIT.A.z, thA, KIT.C.x, KIT.C.y, KIT.C.z);
+      const thD = calcMeshedAngleRad(KIT.C.x, KIT.C.y, KIT.C.z, thC, KIT.D.x, KIT.D.y, KIT.D.z);
+
+      // Cumulative rotation of D relative to initial angle (same direction as A)
+      const dCumRad = thA * (KIT.A.z / KIT.D.z);
+      const beltSign = (simState.beltMode === 'parallel') ? 1 : -1;
+      const eCumRad = dCumRad * (KIT.D.pulleyR / KIT.E.pulleyR) * beltSign;
+
+      const gA = document.getElementById('sim-gear-A');
+      const gB = document.getElementById('sim-gear-B');
+      const gC = document.getElementById('sim-gear-C');
+      const gD = document.getElementById('sim-gear-D');
+      const gE = document.getElementById('sim-gear-E');
+
+      if (gA) gA.setAttribute('transform', `translate(${KIT.A.x}, ${KIT.A.y}) rotate(${thA * RAD})`);
+      if (gB) gB.setAttribute('transform', `translate(${KIT.B.x}, ${KIT.B.y}) rotate(${thB * RAD})`);
+      if (gC) gC.setAttribute('transform', `translate(${KIT.C.x}, ${KIT.C.y}) rotate(${thC * RAD})`);
+      if (gD) gD.setAttribute('transform', `translate(${KIT.D.x}, ${KIT.D.y}) rotate(${thD * RAD})`);
+      if (gE) gE.setAttribute('transform', `translate(${KIT.E.x}, ${KIT.E.y}) rotate(${eCumRad * RAD})`);
+
+      // Physically exact belt travel: negative dashoffset moves dashes from start -> end when D rotates CW
+      const beltTravel = dCumRad * KIT.D.pulleyR;
+      const bd1 = document.getElementById('sim-belt-dash-1');
+      const bd2 = document.getElementById('sim-belt-dash-2');
+      if (bd1) bd1.setAttribute('stroke-dashoffset', (-beltTravel).toFixed(1));
+      if (bd2) bd2.setAttribute('stroke-dashoffset', (-beltTravel).toFixed(1));
+
+      updateSimTable();
+    }
+
+    function updateSimTable() {
+      const tbody = document.getElementById('sim-status-tbody');
+      if (!tbody) return;
+
+      const turnsA = Math.abs(simState.angleADeg / 360);
+      const ratioB = KIT.A.z / KIT.B.z; // 1.80
+      const ratioC = KIT.A.z / KIT.C.z; // 1.80
+      const ratioD = KIT.A.z / KIT.D.z; // 1.80
+      const ratioE = ratioD * (KIT.D.pulleyR / KIT.E.pulleyR); // 1.20
+      const beltSign = (simState.beltMode === 'parallel') ? 1 : -1;
+
+      const rows = [
+        { name: 'A. 큰 기어(18)', conn: '손잡이 구동', dir: simState.dir, ratio: 1.00, turns: turnsA, color: 'text-red-600' },
+        { name: 'B. 위 기어(10)', conn: 'A와 맞물림', dir: -simState.dir, ratio: ratioB, turns: turnsA * ratioB, color: 'text-blue-600' },
+        { name: 'C. 우하 기어(10)', conn: 'A와 맞물림', dir: -simState.dir, ratio: ratioC, turns: turnsA * ratioC, color: 'text-emerald-600' },
+        { name: 'D. 좌하 기어+풀리', conn: 'C맞물림·동축', dir: simState.dir, ratio: ratioD, turns: turnsA * ratioD, color: 'text-purple-600' },
+        { name: 'E. 좌상 큰 풀리', conn: simState.beltMode === 'parallel' ? '벨트(11자)' : '벨트(X자)', dir: simState.dir * beltSign, ratio: ratioE, turns: turnsA * ratioE, color: 'text-amber-600' }
+      ];
+
+      tbody.innerHTML = rows.map(r => {
+        const isCW = r.dir > 0;
+        const dirBadge = isCW
+          ? `<span class="inline-block px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold">시계 ↻</span>`
+          : `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold">반시계 ↺</span>`;
+        return `
+          <tr>
+            <td class="py-1 px-2 font-extrabold ${r.color} whitespace-nowrap">${r.name}</td>
+            <td class="py-1 px-1 text-center text-slate-600 whitespace-nowrap">${r.conn}</td>
+            <td class="py-1 px-1 text-center whitespace-nowrap">${dirBadge}</td>
+            <td class="py-1 px-1 text-right font-mono font-bold text-slate-700">${r.ratio.toFixed(2)}배</td>
+            <td class="py-1 px-2 text-right font-mono font-bold text-slate-900">${r.turns.toFixed(2)}바퀴</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSimOverlays() {
+      const showArrows = document.getElementById('toggle-arrows')?.checked ?? true;
+      const showDots = document.getElementById('toggle-dots')?.checked ?? true;
+      const showLabels = document.getElementById('toggle-labels')?.checked ?? true;
+
+      document.querySelectorAll('#sim-svg .sim-dot').forEach(dot => {
+        dot.style.display = showDots ? '' : 'none';
+      });
+
+      const arrowLayer = document.getElementById('sim-overlay-arrows');
+      const labelLayer = document.getElementById('sim-overlay-labels');
+      if (!arrowLayer || !labelLayer) return;
+
+      const beltSign = (simState.beltMode === 'parallel') ? 1 : -1;
+      const items = [
+        { id: 'A', x: KIT.A.x, y: KIT.A.y, dir: simState.dir, lx: KIT.A.x - 18, ly: KIT.A.y - 26, ay: KIT.A.y + 30 },
+        { id: 'B', x: KIT.B.x, y: KIT.B.y, dir: -simState.dir, lx: KIT.B.x, ly: KIT.B.y - 42, ay: KIT.B.y + 21 },
+        { id: 'C', x: KIT.C.x, y: KIT.C.y, dir: -simState.dir, lx: KIT.C.x + 28, ly: KIT.C.y + 30, ay: KIT.C.y + 21 },
+        { id: 'D', x: KIT.D.x, y: KIT.D.y, dir: simState.dir, lx: KIT.D.x - 36, ly: KIT.D.y + 26, ay: KIT.D.y + 20 },
+        { id: 'E', x: KIT.E.x, y: KIT.E.y, dir: simState.dir * beltSign, lx: KIT.E.x - 38, ly: KIT.E.y - 32, ay: KIT.E.y + 24 }
+      ];
+
+      arrowLayer.innerHTML = showArrows ? items.map(it => {
+        const isCW = it.dir > 0;
+        const color = isCW ? '#2563eb' : '#e11d48';
+        return `
+          <g transform="translate(${it.x}, ${it.ay})">
+            <circle cx="0" cy="0" r="11" fill="rgba(255,255,255,0.92)" stroke="${color}" stroke-width="1.6"/>
+            <text x="0" y="4.5" text-anchor="middle" font-size="14" font-weight="900" fill="${color}">${isCW ? '↻' : '↺'}</text>
+          </g>
+        `;
+      }).join('') : '';
+
+      labelLayer.innerHTML = showLabels ? items.map(it => `
+        <g transform="translate(${it.lx}, ${it.ly})">
+          <rect x="-11" y="-10" width="22" height="18" rx="5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>
+          <text x="0" y="3" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">${it.id}</text>
+        </g>
+      `).join('') : '';
+    }
+
+    function toggleSimPlay() {
+      simState.oneTurnActive = false;
+      simState.playing = !simState.playing;
+      document.getElementById('one-turn-toast').classList.add('hidden');
+      updateSimPlayBtn();
+    }
+
+    function updateSimPlayBtn() {
+      const btn = document.getElementById('btn-sim-play');
+      if (!btn) return;
+      if (simState.playing) {
+        btn.textContent = '⏸ 일시정지';
+        btn.className = 'py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-700';
+      } else {
+        btn.textContent = '▶ 재생';
+        btn.className = 'py-1.5 rounded-lg border-2 border-emerald-700 bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700';
+      }
+    }
+
+    function toggleSimDir() {
+      simState.dir *= -1;
+      updateSimDirBtn();
+      renderSimOverlays();
+      updateSimTable();
+    }
+
+    function updateSimDirBtn() {
+      const btn = document.getElementById('btn-sim-dir');
+      if (btn) btn.textContent = simState.dir > 0 ? '시계 ↻' : '반시계 ↺';
+    }
+
+    function updateSimSpeed() {
+      const val = Number(document.getElementById('sim-speed').value);
+      simState.speedDegPerSec = val;
+      document.getElementById('sim-speed-val').textContent = (val / 60).toFixed(1) + 'x';
+    }
+
+    function runExactOneTurn() {
+      simState.angleADeg = 0;
+      simState.playing = false;
+      simState.oneTurnActive = true;
+      simState.oneTurnTarget = simState.dir * 360;
+      document.getElementById('one-turn-toast').classList.add('hidden');
+      updateSimPlayBtn();
+      updateSimVisuals();
+    }
+
+    function resetSim() {
+      simState.angleADeg = 0;
+      simState.oneTurnActive = false;
+      document.getElementById('one-turn-toast').classList.add('hidden');
+      updateSimVisuals();
+    }
+
+    /* =========================================================================
+       5. PAGE 3: GEAR RATIO & BELT EXPLORATION
+       ========================================================================= */
+    const p3State = {
+      subTab: 'gear',
+      // Gear tab
+      z1: 18,
+      z2: 10,
+      gearPlaying: true,
+      gearDir: 1,
+      gearAngle1Deg: 0,
+      gearOneTurnActive: false,
+      gearOneTurnTarget: 0,
+      // Belt tab
+      d1: 3.0,
+      d2: 4.5,
+      beltMode: 'parallel', // 'parallel' | 'crossed'
+      beltDir: 1,
+      beltPlaying: true,
+      beltAngle1Deg: 0
+    };
+
+    function switchP3Tab(tab) {
+      p3State.subTab = tab;
+      const btnG = document.getElementById('p3-tab-gear');
+      const btnB = document.getElementById('p3-tab-belt');
+      const panelG = document.getElementById('p3-panel-gear');
+      const panelB = document.getElementById('p3-panel-belt');
+
+      if (tab === 'gear') {
+        btnG.className = 'px-4 py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs sm:text-sm font-extrabold';
+        btnB.className = 'px-4 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 hover:border-slate-800 text-xs sm:text-sm font-bold';
+        panelG.classList.remove('hidden'); panelG.classList.add('flex');
+        panelB.classList.add('hidden'); panelB.classList.remove('flex');
+      } else {
+        btnB.className = 'px-4 py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs sm:text-sm font-extrabold';
+        btnG.className = 'px-4 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 hover:border-slate-800 text-xs sm:text-sm font-bold';
+        panelB.classList.remove('hidden'); panelB.classList.add('flex');
+        panelG.classList.add('hidden'); panelG.classList.remove('flex');
+      }
+    }
+
+    // --- Page 3 Tab 1: Gear Ratio ---
+    function updateP3GearParams() {
+      p3State.z1 = Number(document.getElementById('p3-z1').value);
+      p3State.z2 = Number(document.getElementById('p3-z2').value);
+      document.getElementById('p3-z1-val').textContent = `${p3State.z1}개`;
+      document.getElementById('p3-z2-val').textContent = `${p3State.z2}개`;
+
+      const speedRatio = p3State.z1 / p3State.z2;
+      const torqueRatio = p3State.z2 / p3State.z1;
+
+      document.getElementById('p3-gear-formula').textContent =
+        `회전 속도비 = ${p3State.z1} ÷ ${p3State.z2} = ${speedRatio.toFixed(2)}배  |  회전력비 = ${p3State.z2} ÷ ${p3State.z1} = ${torqueRatio.toFixed(2)}배`;
+      document.getElementById('p3-speed-text').textContent = `${speedRatio.toFixed(2)}배`;
+      document.getElementById('p3-torque-text').textContent = `${torqueRatio.toFixed(2)}배`;
+      document.getElementById('p3-speed-bar').style.width = `${Math.min(100, (speedRatio / 3) * 100)}%`;
+      document.getElementById('p3-torque-bar').style.width = `${Math.min(100, (torqueRatio / 3) * 100)}%`;
+      document.getElementById('p3-energy-check').textContent = `${speedRatio.toFixed(2)} × ${torqueRatio.toFixed(2)} = 1.00`;
+
+      const badge = document.getElementById('p3-gear-badge');
+      const summary = document.getElementById('p3-gear-summary');
+      if (p3State.z1 > p3State.z2) {
+        badge.textContent = '증속 (Z1 > Z2)';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800 border border-blue-300';
+        summary.textContent = '속도가 빨라지는 대신 회전력(힘)은 반비례하여 작아집니다. (예: 자전거 평지 고속 주행)';
+      } else if (p3State.z1 < p3State.z2) {
+        badge.textContent = '감속 (Z1 < Z2)';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300';
+        summary.textContent = '속도가 느려지는 대신 큰 회전력(힘)을 얻습니다. (예: 자전거 오르막길 주행, 자동차 저단 기어)';
+      } else {
+        badge.textContent = '등속 (Z1 = Z2)';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        summary.textContent = '회전 속도와 회전력이 1:1로 같고, 회전 방향만 반대로 바뀝니다.';
+      }
+
+      // Fixed 2-column HTML labels (Never overlap!)
+      const d1Sym = p3State.gearDir > 0 ? '↻' : '↺';
+      const d2Sym = p3State.gearDir > 0 ? '↺' : '↻';
+      document.getElementById('p3-gear-label-1').textContent = `구동 기어 Z1 (${p3State.z1}개) ${d1Sym}`;
+      document.getElementById('p3-gear-label-2').textContent = `종동 기어 Z2 (${p3State.z2}개) ${d2Sym}`;
+
+      rebuildP3GearSVG();
+    }
+
+    function rebuildP3GearSVG() {
+      const svg = document.getElementById('p3-gear-svg');
+      const m = 8.2;
+      const r1 = (m * p3State.z1) / 2;
+      const r2 = (m * p3State.z2) / 2;
+      const totalSpan = r1 + r2;
+      const cx1 = 230 - totalSpan / 2;
+      const cx2 = 230 + totalSpan / 2;
+      const cy = 135;
+
+      p3State.cx1 = cx1; p3State.cx2 = cx2; p3State.cy = cy;
+
+      const path1 = createGearPath(p3State.z1, m);
+      const path2 = createGearPath(p3State.z2, m);
+
+      svg.innerHTML = `
+        <g id="p3-g1" class="wood-shadow" transform="translate(${cx1}, ${cy})">
+          <path d="${path1}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>
+          <circle cx="${r1 - 6}" cy="0" r="5.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="0" cy="0" r="7" fill="#0f172a"/>
+        </g>
+        <g id="p3-g2" class="wood-shadow" transform="translate(${cx2}, ${cy})">
+          <path d="${path2}" fill="#d1fae5" stroke="#047857" stroke-width="2.2"/>
+          <circle cx="${r2 - 6}" cy="0" r="5.5" fill="#047857" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="0" cy="0" r="7" fill="#0f172a"/>
+        </g>
+      `;
+      updateP3GearVisuals();
+    }
+
+    function updateP3GearVisuals() {
+      const th1 = p3State.gearAngle1Deg * DEG;
+      const th2 = calcMeshedAngleRad(p3State.cx1, p3State.cy, p3State.z1, th1, p3State.cx2, p3State.cy, p3State.z2);
+      const g1 = document.getElementById('p3-g1');
+      const g2 = document.getElementById('p3-g2');
+      if (g1) g1.setAttribute('transform', `translate(${p3State.cx1}, ${p3State.cy}) rotate(${th1 * RAD})`);
+      if (g2) g2.setAttribute('transform', `translate(${p3State.cx2}, ${p3State.cy}) rotate(${th2 * RAD})`);
+    }
+
+    function toggleP3GearPlay() {
+      p3State.gearOneTurnActive = false;
+      p3State.gearPlaying = !p3State.gearPlaying;
+      const btn = document.getElementById('p3-gear-play-btn');
+      btn.textContent = p3State.gearPlaying ? '⏸ 정지' : '▶ 재생';
+    }
+
+    function toggleP3GearDir() {
+      p3State.gearDir *= -1;
+      document.getElementById('p3-gear-dir-btn').textContent = p3State.gearDir > 0 ? '구동 ↻' : '구동 ↺';
+      updateP3GearParams();
+    }
+
+    function runP3GearOneTurn() {
+      p3State.gearAngle1Deg = 0;
+      p3State.gearPlaying = false;
+      p3State.gearOneTurnActive = true;
+      p3State.gearOneTurnTarget = p3State.gearDir * 360;
+      document.getElementById('p3-gear-play-btn').textContent = '▶ 재생';
+      updateP3GearVisuals();
+    }
+
+    // --- Page 3 Tab 2: Belt & Pulley ---
+    function setP3BeltMode(mode) {
+      p3State.beltMode = mode;
+      const btnPar = document.getElementById('p3-belt-btn-par');
+      const btnCrs = document.getElementById('p3-belt-btn-crs');
+      if (mode === 'parallel') {
+        btnPar.className = 'py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold';
+        btnCrs.className = 'py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 hover:border-slate-800 text-xs font-bold';
+      } else {
+        btnCrs.className = 'py-1.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-extrabold';
+        btnPar.className = 'py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 hover:border-slate-800 text-xs font-bold';
+      }
+      updateP3BeltParams();
+    }
+
+    function toggleP3BeltDir() {
+      p3State.beltDir *= -1;
+      document.getElementById('p3-belt-dir-btn').textContent = p3State.beltDir > 0 ? '구동 ↻' : '구동 ↺';
+      updateP3BeltParams();
+    }
+
+    function toggleP3BeltPlay() {
+      p3State.beltPlaying = !p3State.beltPlaying;
+      document.getElementById('p3-belt-play-btn').textContent = p3State.beltPlaying ? '⏸ 정지' : '▶ 재생';
+    }
+
+    function updateP3BeltParams() {
+      p3State.d1 = Number(document.getElementById('p3-d1').value);
+      p3State.d2 = Number(document.getElementById('p3-d2').value);
+      document.getElementById('p3-d1-val').textContent = `${p3State.d1.toFixed(1)}cm`;
+      document.getElementById('p3-d2-val').textContent = `${p3State.d2.toFixed(1)}cm`;
+
+      const speedRatio = p3State.d1 / p3State.d2;
+      const torqueRatio = p3State.d2 / p3State.d1;
+
+      document.getElementById('p3-belt-formula').textContent =
+        `회전 속도비 = ${p3State.d1.toFixed(1)} ÷ ${p3State.d2.toFixed(1)} = ${speedRatio.toFixed(2)}배  |  회전력비 = ${p3State.d2.toFixed(1)} ÷ ${p3State.d1.toFixed(1)} = ${torqueRatio.toFixed(2)}배`;
+      document.getElementById('p3-belt-speed-text').textContent = `${speedRatio.toFixed(2)}배`;
+      document.getElementById('p3-belt-torque-text').textContent = `${torqueRatio.toFixed(2)}배`;
+      document.getElementById('p3-belt-speed-bar').style.width = `${Math.min(100, (speedRatio / 3) * 100)}%`;
+      document.getElementById('p3-belt-torque-bar').style.width = `${Math.min(100, (torqueRatio / 3) * 100)}%`;
+      document.getElementById('p3-belt-energy-check').textContent = `${speedRatio.toFixed(2)} × ${torqueRatio.toFixed(2)} = 1.00`;
+
+      const beltSign = (p3State.beltMode === 'parallel') ? 1 : -1;
+      const d1Sym = p3State.beltDir > 0 ? '↻' : '↺';
+      const d2Sym = (p3State.beltDir * beltSign) > 0 ? '↻' : '↺';
+
+      const dirBadge = document.getElementById('p3-belt-dir-badge');
+      if (p3State.beltMode === 'parallel') {
+        dirBadge.textContent = `같은 방향 (${d1Sym} → ${d2Sym})`;
+        dirBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
+      } else {
+        dirBadge.textContent = `반대 방향 (${d1Sym} → ${d2Sym})`;
+        dirBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300';
+      }
+
+      // Fixed 2-column HTML labels
+      document.getElementById('p3-belt-label-1').textContent = `구동 풀리 D1 (${p3State.d1.toFixed(1)}cm) ${d1Sym}`;
+      document.getElementById('p3-belt-label-2').textContent = `종동 풀리 D2 (${p3State.d2.toFixed(1)}cm) ${d2Sym}`;
+
+      rebuildP3BeltSVG();
+    }
+
+    function rebuildP3BeltSVG() {
+      const svg = document.getElementById('p3-belt-svg');
+      const r1 = p3State.d1 * 13.5;
+      const r2 = p3State.d2 * 13.5;
+      const x1 = 125, x2 = 335, cy = 135;
+      p3State.br1 = r1; p3State.br2 = r2; p3State.bx1 = x1; p3State.bx2 = x2; p3State.bcy = cy;
+
+      const crossed = (p3State.beltMode === 'crossed');
+      const b = getDirectedBeltSegments(x1, cy, r1, x2, cy, r2, crossed);
+
+      svg.innerHTML = `
+        <!-- Directed Belt Segments -->
+        <line x1="${b.seg1[0].x}" y1="${b.seg1[0].y}" x2="${b.seg1[1].x}" y2="${b.seg1[1].y}" stroke="#eab308" stroke-width="6.5" stroke-linecap="round"/>
+        <line id="p3-bdash-1" x1="${b.seg1[0].x}" y1="${b.seg1[0].y}" x2="${b.seg1[1].x}" y2="${b.seg1[1].y}" stroke="#854d0e" stroke-width="2.6" stroke-dasharray="8 10" stroke-linecap="round"/>
+        <line x1="${b.seg2[0].x}" y1="${b.seg2[0].y}" x2="${b.seg2[1].x}" y2="${b.seg2[1].y}" stroke="#eab308" stroke-width="6.5" stroke-linecap="round"/>
+        <line id="p3-bdash-2" x1="${b.seg2[0].x}" y1="${b.seg2[0].y}" x2="${b.seg2[1].x}" y2="${b.seg2[1].y}" stroke="#854d0e" stroke-width="2.6" stroke-dasharray="8 10" stroke-linecap="round"/>
+        ${crossed && b.crossPt ? `<circle cx="${b.crossPt.x}" cy="${b.crossPt.y}" r="7" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>` : ''}
+
+        <!-- Pulley 1 -->
+        <g id="p3-p1" class="wood-shadow" transform="translate(${x1}, ${cy})">
+          ${getPulleySVG(r1, 1.1)}
+          <circle cx="${r1 - 9}" cy="0" r="5.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="0" cy="0" r="6" fill="#0f172a"/>
+        </g>
+
+        <!-- Pulley 2 -->
+        <g id="p3-p2" class="wood-shadow" transform="translate(${x2}, ${cy})">
+          ${getPulleySVG(r2, 1.1)}
+          <circle cx="${r2 - 9}" cy="0" r="5.5" fill="#047857" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="0" cy="0" r="6" fill="#0f172a"/>
+        </g>
+      `;
+      updateP3BeltVisuals();
+    }
+
+    function updateP3BeltVisuals() {
+      const a1 = p3State.beltAngle1Deg;
+      const beltSign = (p3State.beltMode === 'parallel') ? 1 : -1;
+      const a2 = a1 * (p3State.d1 / p3State.d2) * beltSign;
+
+      const p1 = document.getElementById('p3-p1');
+      const p2 = document.getElementById('p3-p2');
+      if (p1) p1.setAttribute('transform', `translate(${p3State.bx1}, ${p3State.bcy}) rotate(${a1})`);
+      if (p2) p2.setAttribute('transform', `translate(${p3State.bx2}, ${p3State.bcy}) rotate(${a2})`);
+
+      // Physically exact belt travel: negative dashoffset moves dashes along seg1/seg2 when P1 rotates CW
+      const beltTravel = a1 * DEG * p3State.br1;
+      const d1 = document.getElementById('p3-bdash-1');
+      const d2 = document.getElementById('p3-bdash-2');
+      if (d1) d1.setAttribute('stroke-dashoffset', (-beltTravel).toFixed(1));
+      if (d2) d2.setAttribute('stroke-dashoffset', (-beltTravel).toFixed(1));
+    }
+
+    /* =========================================================================
+       6. PAGE 4: QUIZ & ACTIVITY CHECK
+       ========================================================================= */
+    const act1State = {
+      dirA: 1,
+      belt: 'parallel',
+      answers: { B: null, C: null, D: null, E: null }
+    };
+
+    function generateNewDirectionProblem() {
+      act1State.dirA = Math.random() < 0.5 ? 1 : -1;
+      act1State.belt = Math.random() < 0.5 ? 'parallel' : 'crossed';
+      act1State.answers = { B: null, C: null, D: null, E: null };
+      renderAct1();
+    }
+
+    function renderAct1() {
+      const dirBadge = act1State.dirA > 0
+        ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 text-[11px] font-extrabold">A 구동: 시계 ↻</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-extrabold">A 구동: 반시계 ↺</span>`;
+      const beltBadge = act1State.belt === 'parallel'
+        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-400 text-[11px] font-extrabold">벨트: 평행 걸기 (11자)</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-400 text-[11px] font-extrabold">벨트: 엇걸기 (X자)</span>`;
+
+      document.getElementById('q1-condition-badges').innerHTML = dirBadge + beltBadge;
+      document.getElementById('q1-feedback').classList.add('hidden');
+
+      // Exact meshed schematic using KIT geometry (A-B, A-C, C-D visibly meshed!)
+      const svg = document.getElementById('q1-mini-svg');
+      const crossed = (act1State.belt === 'crossed');
+      const b = getDirectedBeltSegments(KIT.D.x, KIT.D.y, KIT.D.pulleyR, KIT.E.x, KIT.E.y, KIT.E.pulleyR, crossed);
+      const gearAPath = createGearPath(KIT.A.z, M);
+      const gearSmallPath = createGearPath(KIT.B.z, M);
+
+      const thA = 0;
+      const thB = calcMeshedAngleRad(KIT.A.x, KIT.A.y, KIT.A.z, thA, KIT.B.x, KIT.B.y, KIT.B.z);
+      const thC = calcMeshedAngleRad(KIT.A.x, KIT.A.y, KIT.A.z, thA, KIT.C.x, KIT.C.y, KIT.C.z);
+      const thD = calcMeshedAngleRad(KIT.C.x, KIT.C.y, KIT.C.z, thC, KIT.D.x, KIT.D.y, KIT.D.z);
+
+      svg.innerHTML = `
+        <rect x="86" y="102" width="284" height="270" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+        <!-- Belt D <-> E -->
+        <line x1="${b.seg1[0].x}" y1="${b.seg1[0].y}" x2="${b.seg1[1].x}" y2="${b.seg1[1].y}" stroke="#eab308" stroke-width="5.5" stroke-linecap="round"/>
+        <line x1="${b.seg2[0].x}" y1="${b.seg2[0].y}" x2="${b.seg2[1].x}" y2="${b.seg2[1].y}" stroke="#eab308" stroke-width="5.5" stroke-linecap="round"/>
+        ${crossed && b.crossPt ? `<circle cx="${b.crossPt.x}" cy="${b.crossPt.y}" r="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>` : ''}
+
+        <!-- Gear B -->
+        <g transform="translate(${KIT.B.x}, ${KIT.B.y}) rotate(${thB * RAD})">
+          <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="2"/>
+        </g>
+        <text x="${KIT.B.x}" y="${KIT.B.y + 6}" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">B</text>
+
+        <!-- Gear C -->
+        <g transform="translate(${KIT.C.x}, ${KIT.C.y}) rotate(${thC * RAD})">
+          <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="2"/>
+        </g>
+        <text x="${KIT.C.x}" y="${KIT.C.y + 6}" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">C</text>
+
+        <!-- Gear D + Small Pulley (Meshed with C!) -->
+        <g transform="translate(${KIT.D.x}, ${KIT.D.y}) rotate(${thD * RAD})">
+          <path d="${gearSmallPath}" fill="#f3e2c7" stroke="#6b4423" stroke-width="2"/>
+        </g>
+        <circle cx="${KIT.D.x}" cy="${KIT.D.y}" r="${KIT.D.pulleyR}" fill="#fef3c7" stroke="#92400e" stroke-width="2" stroke-dasharray="4 2"/>
+        <text x="${KIT.D.x}" y="${KIT.D.y + 6}" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">D</text>
+
+        <!-- Pulley E -->
+        <circle cx="${KIT.E.x}" cy="${KIT.E.y}" r="${KIT.E.pulleyR}" fill="#fef3c7" stroke="#6b4423" stroke-width="2.2"/>
+        <text x="${KIT.E.x}" y="${KIT.E.y + 6}" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">E</text>
+
+        <!-- Gear A -->
+        <g transform="translate(${KIT.A.x}, ${KIT.A.y}) rotate(${thA * RAD})">
+          <path d="${gearAPath}" fill="#fef3c7" stroke="#6b4423" stroke-width="2.2"/>
+        </g>
+        <text x="${KIT.A.x}" y="${KIT.A.y - 4}" text-anchor="middle" font-size="20" font-weight="900" fill="#0f172a">A</text>
+        <text x="${KIT.A.x}" y="${KIT.A.y + 22}" text-anchor="middle" font-size="22" font-weight="900" fill="${act1State.dirA > 0 ? '#2563eb' : '#dc2626'}">${act1State.dirA > 0 ? '↻' : '↺'}</text>
+      `;
+      renderAct1Inputs();
+    }
+
+    function selectAct1(partId, dirVal) {
+      act1State.answers[partId] = dirVal;
+      renderAct1Inputs();
+    }
+
+    function renderAct1Inputs() {
+      const container = document.getElementById('q1-inputs');
+      const parts = [
+        { id: 'B', label: 'B (위 작은 기어)' },
+        { id: 'C', label: 'C (우하 작은 기어)' },
+        { id: 'D', label: 'D (좌하 기어+풀리)' },
+        { id: 'E', label: 'E (좌상 큰 풀리)' }
+      ];
+      container.innerHTML = parts.map(p => {
+        const val = act1State.answers[p.id];
+        const cwCls = val === 1
+          ? 'bg-blue-600 text-white border-blue-700'
+          : 'bg-white text-slate-700 border-slate-300 hover:border-slate-800';
+        const ccwCls = val === -1
+          ? 'bg-rose-600 text-white border-rose-700'
+          : 'bg-white text-slate-700 border-slate-300 hover:border-slate-800';
+        return `
+          <div class="flex items-center justify-between gap-1.5 p-1.5 rounded-lg border border-slate-300 bg-slate-50">
+            <span class="text-xs font-extrabold text-slate-800 truncate">${p.label}</span>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="selectAct1('${p.id}', 1)" class="px-2 py-1 rounded-md border-2 text-xs font-extrabold ${cwCls}">시계 ↻</button>
+              <button onclick="selectAct1('${p.id}', -1)" class="px-2 py-1 rounded-md border-2 text-xs font-extrabold ${ccwCls}">반시계 ↺</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkDirectionAnswers() {
+      const fb = document.getElementById('q1-feedback');
+      const ans = act1State.answers;
+      if (!ans.B || !ans.C || !ans.D || !ans.E) {
+        fb.className = 'p-2 rounded-lg text-xs font-bold bg-amber-50 border border-amber-400 text-amber-900';
+        fb.textContent = '⚠️ B, C, D, E의 회전 방향을 모두 선택한 뒤 확인해 주세요.';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      const beltSign = (act1State.belt === 'parallel') ? 1 : -1;
+      const correct = {
+        B: -act1State.dirA,
+        C: -act1State.dirA,
+        D: act1State.dirA,
+        E: act1State.dirA * beltSign
+      };
+
+      const wrong = [];
+      ['B', 'C', 'D', 'E'].forEach(k => { if (ans[k] !== correct[k]) wrong.push(k); });
+
+      if (wrong.length === 0) {
+        fb.className = 'p-2 rounded-lg text-xs font-bold bg-emerald-50 border border-emerald-500 text-emerald-900';
+        fb.textContent = '🎉 완벽합니다! 맞물린 기어(A↔B, A↔C, C↔D)는 반대 방향, 동축(D)은 같은 방향, 벨트는 걸기 방식에 따라 결정됩니다.';
+      } else {
+        const s = (v) => v > 0 ? '시계(↻)' : '반시계(↺)';
+        fb.className = 'p-2 rounded-lg text-xs font-bold bg-rose-50 border border-rose-500 text-rose-900';
+        fb.textContent = `❌ ${wrong.join(', ')}번을 다시 확인하세요. 정답: B=${s(correct.B)}, C=${s(correct.C)}, D=${s(correct.D)}, E=${s(correct.E)}`;
+      }
+      fb.classList.remove('hidden');
+    }
+
+    // --- Activity 2: 4 Core Concept Quiz Questions ---
+    const QUIZ_DATA = [
+      {
+        q: '1. 큰 기어 A(톱니 18개)를 정확히 1바퀴 돌릴 때, 맞물린 작은 기어 B(톱니 10개)는 몇 바퀴 회전할까요?',
+        options: ['0.56 바퀴', '1.00 바퀴', '1.80 바퀴', '2.80 바퀴'],
+        answer: 2,
+        explain: '종동 기어 회전수 = 구동 회전수 × (구동 톱니 수 ÷ 종동 톱니 수) = 1 × (18 ÷ 10) = 1.80 바퀴입니다.'
+      },
+      {
+        q: '2. 작은 기어(구동)가 큰 기어(종동)를 돌릴 때(감속), 회전 속도와 회전력(힘)의 변화로 옳은 것은?',
+        options: [
+          '속도가 빨라지고 힘도 커진다',
+          '속도가 느려지는 대신 큰 회전력(힘)을 얻는다 (예: 자전거 오르막길)',
+          '속도가 빨라지고 힘은 작아진다',
+          '속도와 힘 모두 변하지 않는다'
+        ],
+        answer: 1,
+        explain: '회전 속도와 회전력은 서로 반비례(속도 × 힘 = 일정)합니다. 감속하면 느려지는 대신 큰 힘을 낼 수 있습니다.'
+      },
+      {
+        q: '3. 키트의 왼쪽 아래 부품 D처럼 작은 기어와 작은 풀리를 하나의 축에 고정(동축 결합)하면 어떻게 움직일까요?',
+        options: [
+          '항상 같은 방향, 같은 회전 속도로 함께 돈다',
+          '서로 반대 방향으로 돈다',
+          '풀리가 기어보다 2배 빠르게 돈다',
+          '기어만 돌고 풀리는 정지해 있다'
+        ],
+        answer: 0,
+        explain: '같은 축에 고정된 동축 결합 부품은 한 몸처럼 연결되어 항상 같은 방향과 같은 회전 속도로 회전합니다.'
+      },
+      {
+        q: '4. 왼쪽 풀리 D와 E에 걸린 고무줄을 평행 걸기(11자)에서 엇걸기(X자)로 바꾸면 어떤 변화가 생길까요?',
+        options: [
+          'E의 회전 속도가 2배 빨라진다',
+          'E의 회전 방향이 반대로 바뀐다',
+          'D의 회전 방향이 반대로 바뀐다',
+          '고무줄의 마찰이 완전히 사라진다'
+        ],
+        answer: 1,
+        explain: '벨트를 엇걸기(X자)로 걸면 종동 풀리(E)의 회전 방향이 구동 풀리(D)와 반대로 바뀝니다.'
+      }
+    ];
+
+    let q2Index = 0;
+    let q2UserAnswers = [null, null, null, null];
+
+    function renderQuizQuestion() {
+      const item = QUIZ_DATA[q2Index];
+      const userAns = q2UserAnswers[q2Index];
+      const score = q2UserAnswers.filter((a, idx) => a === QUIZ_DATA[idx].answer).length;
+
+      document.getElementById('q2-progress').textContent = `${q2Index + 1} / ${QUIZ_DATA.length}`;
+      document.getElementById('q2-score-badge').textContent = `점수: ${score}/${QUIZ_DATA.length}`;
+      document.getElementById('q2-question-text').textContent = item.q;
+      document.getElementById('q2-prev-btn').disabled = (q2Index === 0);
+      document.getElementById('q2-next-btn').disabled = (q2Index === QUIZ_DATA.length - 1);
+
+      const optContainer = document.getElementById('q2-options');
+      optContainer.innerHTML = item.options.map((opt, idx) => {
+        let cls = 'border-slate-300 bg-white text-slate-800 hover:border-slate-800';
+        if (userAns !== null) {
+          if (idx === item.answer) cls = 'border-emerald-600 bg-emerald-50 text-emerald-900 font-extrabold';
+          else if (idx === userAns) cls = 'border-rose-600 bg-rose-50 text-rose-900 font-extrabold';
+          else cls = 'border-slate-200 bg-slate-50 text-slate-400';
+        }
+        return `
+          <button onclick="selectQuizOption(${idx})" class="w-full text-left px-3 py-2 rounded-lg border-2 text-xs sm:text-sm font-bold transition-colors ${cls}">
+            ${idx + 1}) ${opt}
+          </button>
+        `;
+      }).join('');
+
+      const expBox = document.getElementById('q2-explanation');
+      if (userAns !== null) {
+        const isCorrect = (userAns === item.answer);
+        expBox.className = isCorrect
+          ? 'mt-2.5 p-2.5 rounded-lg text-xs font-bold leading-snug bg-emerald-50 border border-emerald-500 text-emerald-900'
+          : 'mt-2.5 p-2.5 rounded-lg text-xs font-bold leading-snug bg-rose-50 border border-rose-500 text-rose-900';
+        expBox.textContent = (isCorrect ? '✅ 정답입니다! ' : '❌ 오답입니다. ') + item.explain;
+        expBox.classList.remove('hidden');
+      } else {
+        expBox.classList.add('hidden');
+      }
+    }
+
+    function selectQuizOption(idx) {
+      q2UserAnswers[q2Index] = idx;
+      renderQuizQuestion();
+    }
+
+    function prevQuizQuestion() {
+      if (q2Index > 0) { q2Index--; renderQuizQuestion(); }
+    }
+
+    function nextQuizQuestion() {
+      if (q2Index < QUIZ_DATA.length - 1) { q2Index++; renderQuizQuestion(); }
+    }
+
+    function resetQuiz() {
+      q2Index = 0;
+      q2UserAnswers = [null, null, null, null];
+      renderQuizQuestion();
+    }
+
+    /* =========================================================================
+       7. UNIFIED ANIMATION LOOP & INITIALIZATION
+       ========================================================================= */
+    let lastTimestamp = 0;
+
+    function mainLoop(ts) {
+      if (!lastTimestamp) lastTimestamp = ts;
+      const dt = Math.min(0.05, (ts - lastTimestamp) / 1000);
+      lastTimestamp = ts;
+
+      // Page 1 Step 6 Preview
+      if (currentPage === 1 && assemblyStep === 6) {
+        p1PreviewAngleDeg += 45 * dt;
+        updateStep6Animation();
+      }
+
+      // Page 2 Simulator
+      if (currentPage === 2) {
+        if (simState.oneTurnActive) {
+          const step = simState.dir * Math.max(90, simState.speedDegPerSec * 1.4) * dt;
+          simState.angleADeg += step;
+          if ((simState.dir > 0 && simState.angleADeg >= simState.oneTurnTarget) ||
+              (simState.dir < 0 && simState.angleADeg <= simState.oneTurnTarget)) {
+            simState.angleADeg = simState.oneTurnTarget;
+            simState.oneTurnActive = false;
+            document.getElementById('one-turn-toast').classList.remove('hidden');
+          }
+          updateSimVisuals();
+        } else if (simState.playing && !simState.dragging) {
+          simState.angleADeg += simState.dir * simState.speedDegPerSec * dt;
+          updateSimVisuals();
+        }
+      }
+
+      // Page 3 Explorations
+      if (currentPage === 3) {
+        if (p3State.subTab === 'gear') {
+          if (p3State.gearOneTurnActive) {
+            p3State.gearAngle1Deg += p3State.gearDir * 110 * dt;
+            if ((p3State.gearDir > 0 && p3State.gearAngle1Deg >= p3State.gearOneTurnTarget) ||
+                (p3State.gearDir < 0 && p3State.gearAngle1Deg <= p3State.gearOneTurnTarget)) {
+              p3State.gearAngle1Deg = p3State.gearOneTurnTarget;
+              p3State.gearOneTurnActive = false;
+            }
+            updateP3GearVisuals();
+          } else if (p3State.gearPlaying) {
+            p3State.gearAngle1Deg += p3State.gearDir * 55 * dt;
+            updateP3GearVisuals();
+          }
+        } else {
+          if (p3State.beltPlaying) {
+            p3State.beltAngle1Deg += p3State.beltDir * 65 * dt;
+            updateP3BeltVisuals();
+          }
+        }
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = function () {
+      switchPage(1);
+      initAssemblyUI();
+      initSimSVG();
+      switchP3Tab('gear');
+      updateP3GearParams();
+      setP3BeltMode('parallel');
+      generateNewDirectionProblem();
+      renderQuizQuestion();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
